@@ -296,7 +296,7 @@ footer{margin-top:22px;text-align:center;font-size:12px;opacity:.6}
         <p>Cada puerta se abre su día. Tienes <b>un intento</b>. La música empieza al primer clic. Ganas 100 puntos por acierto y hasta <b>+50 por rapidez</b>. La pista resta 30. La estrella (día 24) vale el doble.</p>
         <div class="tools" style="margin-top:10px">
           <button class="btn ghost sm" id="bName">✏️ Mi nombre</button>
-          <button class="btn ghost sm" id="bTeacher">🎓 Modo profesor</button>
+          <button class="btn ghost sm" id="bTeacher" style="display:none">🎓 Modo profesor</button>
           <button class="btn ghost sm" id="bStats" style="display:none">📊 Estadísticas</button>
           <button class="btn ghost sm" id="bMusic">🎵 Música: sí</button>
           <button class="btn ghost sm" id="bSound">🔊 Efectos</button>
@@ -483,7 +483,7 @@ const Q = [
  clin:"¡Muy feliz Navidad! 🎄 Gracias por acompañarnos en este calendario. Descansad y volved con energía… en forma de ATP."}
 ];
 const TYPE_LABEL={mc:"Elige la respuesta",tf:"Verdadero o falso",order:"Ordena",match:"Empareja",odd:"Busca el intruso",fill:"Completa"};
-const TEACHER_CODE="UGR2026";
+function isTeacherNow(){return !!(window.FB&&FB.ready&&FB.isTeacher&&FB.isTeacher());}
 const TIME=45;
 const ROWS=[[24],[7,15],[3,19,11],[22,1,13,9],[17,5,20,2,14],[10,23,6,18,4,12]];
 const TRUNK=[8,16,21];
@@ -492,12 +492,13 @@ const KEY="adviento-bq-enf-2026-v2";
 /* ================== ESTADO ================== */
 let S={answers:{},streak:0,best:0,name:"",teacher:false,sound:true,music:true};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+S.teacher=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   if(window.FB&&FB.ready&&!S.teacher)FB.push(S).then(refreshRanking).catch(e=>{console.error(e);toast("⚠️ No se pudo guardar en el servidor. Revisa tu conexión.");});}
 
 /* ================== FECHA ================== */
 function unlockedUpTo(){
-  if(S.teacher) return 24;
+  if(S.teacher&&isTeacherNow()) return 24;
   const n=new Date(); const y=n.getFullYear(), m=n.getMonth(), d=n.getDate();
   if(m===11) return Math.min(d,24);
   if(m===0) return 24; // en enero quedan todas abiertas para repasar
@@ -568,7 +569,7 @@ function updateStats(){
   else{$("#rankBar").style.width="100%";$("#rankNext").textContent="¡Nivel máximo!";}
   const up=unlockedUpTo(),bn=$("#banner");
   if(S.teacher){const tch=window.FB&&FB.ready&&FB.isTeacher&&FB.isTeacher();
-    bn.innerHTML="🎓 <b>Modo profesor activo:</b> todas las puertas están abiertas y tus respuestas no se guardan ni cuentan en la clasificación."+(tch?' <a href="#" id="bnStats" style="color:var(--gold2);font-weight:800">📊 Ver estadísticas de la clase</a>':(window.FB&&FB.ready?" Para ver las estadísticas, entra con una cuenta de profesor.":""));
+    bn.innerHTML="🎓 <b>Modo profesor activo:</b> todas las puertas están abiertas y tus respuestas no se guardan ni cuentan en la clasificación."+(tch?' <a href="#" id="bnStats" style="color:var(--gold2);font-weight:800">📊 Ver estadísticas de la clase</a>':"");
     bn.classList.add("show");setTimeout(()=>{const a=$("#bnStats");if(a)a.onclick=e=>{e.preventDefault();openStats();};});}
   else if(up===0){const n=new Date(),dec=new Date(n.getFullYear(),11,1);const days=Math.ceil((dec-n)/864e5);
     bn.innerHTML=`⏳ Faltan <b>${days} días</b> para abrir la primera puerta. ¡Ve repasando el tema de pH y tampones!`;bn.classList.add("show");}
@@ -716,15 +717,11 @@ $("#bName").onclick=()=>{dialog(`<div class="q">¿Cómo te llamas?</div><p style
   <div class="actions"><span></span><button class="btn gold" id="okName">Guardar</button></div>`);
   $("#fName").focus();$("#okName").onclick=()=>{S.name=$("#fName").value.trim();save();closeModal();toast("¡Hola, "+(S.name||"anónimo")+"! 👋");};};
 $("#bTeacher").onclick=()=>{
+  if(!isTeacherNow()){S.teacher=false;toast("🔒 El modo profesor solo está disponible para el profesorado");return;}
   if(S.teacher){S.teacher=false;
-    if(window.FB&&FB.ready){FB.reload().then(d=>{if(d)window.fbSignedIn(d,true);});}
+    FB.reload().then(d=>{if(d)window.fbSignedIn(d,true);});
     save();renderGrid();toast("Modo profesor desactivado");return;}
-  if(window.FB&&FB.ready&&FB.isTeacher()){S.teacher=true;save();renderGrid();toast("🎓 Modo profesor activado");openStats();return;}
-  dialog(`<div class="q">Modo profesor</div><p style="margin:0;color:var(--muted);font-size:14px">Abre todas las puertas para revisarlas o proyectarlas en clase.</p>
-   <input class="field" id="fCode" type="password" placeholder="Código"><div class="err" id="cErr"></div>
-   <div class="actions"><span></span><button class="btn gold" id="okCode">Entrar</button></div>`);
-  $("#fCode").focus();const go=()=>{if($("#fCode").value.trim().toUpperCase()===TEACHER_CODE){S.teacher=true;save();closeModal();toast("🎓 Todas las puertas abiertas");if(window.FB&&FB.ready&&FB.isTeacher())openStats();}else{$("#cErr").textContent="Código incorrecto";sfx.ko();}};
-  $("#okCode").onclick=go;$("#fCode").onkeydown=e=>{if(e.key==="Enter")go();};};
+  S.teacher=true;save();renderGrid();toast("🎓 Modo profesor activado");openStats();};
 $("#bSound").onclick=()=>{S.sound=!S.sound;save();$("#bSound").textContent=S.sound?"🔊 Efectos":"🔇 Efectos";};
 $("#bMusic").onclick=()=>{S.music=!S.music;save();musicLabel();S.music?musicStart():musicStop();};
 $("#bReset").onclick=()=>{dialog(`<div class="q">¿Reiniciar el calendario?</div><p style="margin:0;color:var(--muted);font-size:14px">Se borrarán tus respuestas y puntos de este navegador.</p>
@@ -939,6 +936,7 @@ window.fbSignedIn=function(data,quiet){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   $("#gate").classList.remove("show");$("#bLogout").style.display="";
   $("#bStats").style.display=FB.isTeacher()?"":"none";
+  $("#bTeacher").style.display=FB.isTeacher()?"":"none";
   $("#who").textContent="Conectado como "+(data.nombre||data.email||"alumno")+(data.grupo?" · "+data.grupo:"");
   renderGrid();if(quiet)return;refreshRanking();refreshCommunity();toast("¡Hola, "+(data.nombre||"").split(" ")[0]+"! 👋");};
 async function refreshRanking(){if(!(window.FB&&FB.ready&&FB.ajustes.ranking))return;

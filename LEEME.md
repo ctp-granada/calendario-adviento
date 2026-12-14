@@ -57,5 +57,5 @@ La dirección será `https://adviento-483c6.web.app`. Ese dominio ya está autor
 - Las reglas impiden borrar respuestas ya dadas (no se puede repetir un día), cambiar el nombre o el correo y poner más de 3.750 puntos.
 
 ## Antes de compartirlo
-- Cambia el código del modo profesor (`TEACHER_CODE`, en `index.html`). Ahora es `UGR2026` y, como el repositorio es público, cualquiera puede verlo.
+- **Modo profesor:** solo aparece y solo funciona con las cuentas de `profesores` (en `firebase-config.js`). No hay código: los alumnos no lo ven aunque lo busquen. Las estadísticas, además, están protegidas por las reglas de Firestore (función `isTeacher`).
 - Protección de datos: guardas el nombre y el correo de los alumnos. Avísales en PRADO de para qué se usan y borra los datos al terminar el curso (en la consola, **Firestore → alumnos → Eliminar colección**).
