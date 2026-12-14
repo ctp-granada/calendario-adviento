@@ -209,6 +209,49 @@ footer{margin-top:22px;text-align:center;font-size:12px;opacity:.6}
 .rbtn.active{background:var(--gold);color:#3b2a00;border-color:var(--gold)}
 .rbtn:disabled{opacity:.5;cursor:not-allowed}
 .offline{background:rgba(214,69,61,.2);border:1px solid rgba(214,69,61,.5)}
+
+/* ===== Panel de estadísticas (modo profesor) ===== */
+.modal.wide{width:min(1120px,100%);max-height:94vh}
+.st-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px 10px;border-bottom:2px dashed #eadfc6;position:sticky;top:0;background:var(--card);z-index:2}
+.st-head h3{font-family:Fredoka;margin:0 auto 0 0;font-size:20px}
+.st-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px 0}
+.st-tab{font:inherit;font-weight:800;border:0;border-radius:99px;padding:8px 14px;cursor:pointer;background:#f1ead9;color:var(--ink)}
+.st-tab.on{background:var(--pine);color:#fff}
+.st-body{padding:14px 20px 22px}
+.st-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.st-card{background:#fff;border:1px solid #eadfc6;border-radius:14px;padding:12px 14px}
+.st-card b{display:block;font-family:Fredoka;font-size:26px;color:var(--pine);line-height:1.1}
+.st-card small{font-weight:800;color:var(--muted);text-transform:uppercase;font-size:10.5px;letter-spacing:.6px}
+.st-box{background:#fff;border:1px solid #eadfc6;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.st-box h4{font-family:Fredoka;margin:0 0 8px;font-size:16px}
+.st-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.st-grid2{grid-template-columns:1fr}}
+.st-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.st-tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:7px 8px;border-bottom:2px solid #eadfc6;white-space:nowrap}
+.st-tbl th[data-k]{cursor:pointer;user-select:none}
+.st-tbl td{padding:7px 8px;border-bottom:1px solid #f2ead8;vertical-align:middle}
+.st-tbl tr:hover td{background:#fbf6ea}
+.st-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.st-wrap{overflow:auto}
+.st-hbar{display:flex;align-items:center;gap:8px}
+.st-hbar .tr{flex:1;height:12px;background:#f1ead9;border-radius:99px;overflow:hidden;min-width:60px}
+.st-hbar .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--pine2),var(--pine));border-radius:99px}
+.st-hbar.low .tr i{background:linear-gradient(90deg,#ff8a7e,var(--red))}
+.st-hbar.mid .tr i{background:linear-gradient(90deg,#ffd76a,#d99a12)}
+.st-hbar span{font-weight:800;font-size:12.5px;min-width:42px;text-align:right}
+.st-vbars{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:16px}
+.st-vbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.st-vbars .c i{display:block;width:100%;background:linear-gradient(180deg,var(--pine2),var(--pine));border-radius:5px 5px 2px 2px;min-height:2px}
+.st-vbars .c em{font-style:normal;font-size:10px;font-weight:800;color:var(--ink)}
+.st-vbars .c span{font-size:9.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.st-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.st-tools input,.st-tools select,.st-head select{font:inherit;font-weight:700;padding:7px 10px;border-radius:10px;border:1px solid #e0d5bd;background:#fff;color:var(--ink)}
+.st-dots{display:flex;gap:2px;width:250px;flex-wrap:wrap}
+.st-dots i{width:8px;height:8px;border-radius:50%;background:#e5dcc8}
+.st-dots i.ok{background:var(--pine2)}.st-dots i.ko{background:var(--red)}
+.st-muted{color:var(--muted);font-size:13px}
+.st-pill{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#e2f4ea;color:var(--pine)}
+.st-pill.red{background:#fde8e6;color:var(--red)}
 </style>
 </head>
 <body>
@@ -254,6 +297,7 @@ footer{margin-top:22px;text-align:center;font-size:12px;opacity:.6}
         <div class="tools" style="margin-top:10px">
           <button class="btn ghost sm" id="bName">✏️ Mi nombre</button>
           <button class="btn ghost sm" id="bTeacher">🎓 Modo profesor</button>
+          <button class="btn ghost sm" id="bStats" style="display:none">📊 Estadísticas</button>
           <button class="btn ghost sm" id="bMusic">🎵 Música: sí</button>
           <button class="btn ghost sm" id="bSound">🔊 Efectos</button>
           <button class="btn ghost sm" id="bReset">↺ Reiniciar</button>
@@ -449,7 +493,7 @@ const KEY="adviento-bq-enf-2026-v2";
 let S={answers:{},streak:0,best:0,name:"",teacher:false,sound:true,music:true};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-  if(window.FB&&FB.ready)FB.push(S).then(refreshRanking).catch(e=>{console.error(e);toast("⚠️ No se pudo guardar en el servidor. Revisa tu conexión.");});}
+  if(window.FB&&FB.ready&&!S.teacher)FB.push(S).then(refreshRanking).catch(e=>{console.error(e);toast("⚠️ No se pudo guardar en el servidor. Revisa tu conexión.");});}
 
 /* ================== FECHA ================== */
 function unlockedUpTo(){
@@ -523,7 +567,9 @@ function updateStats(){
   if(next){const pc=(sc-RANKS[ri][0])/(next[0]-RANKS[ri][0])*100;$("#rankBar").style.width=pc+"%";$("#rankNext").textContent=`Te faltan ${next[0]-sc} puntos para «${next[1]}».`;}
   else{$("#rankBar").style.width="100%";$("#rankNext").textContent="¡Nivel máximo!";}
   const up=unlockedUpTo(),bn=$("#banner");
-  if(S.teacher){bn.innerHTML="🎓 <b>Modo profesor activo:</b> todas las puertas están abiertas para revisar o proyectar en clase. Desactívalo con el mismo botón.";bn.classList.add("show");}
+  if(S.teacher){const tch=window.FB&&FB.ready&&FB.isTeacher&&FB.isTeacher();
+    bn.innerHTML="🎓 <b>Modo profesor activo:</b> todas las puertas están abiertas y tus respuestas no se guardan ni cuentan en la clasificación."+(tch?' <a href="#" id="bnStats" style="color:var(--gold2);font-weight:800">📊 Ver estadísticas de la clase</a>':(window.FB&&FB.ready?" Para ver las estadísticas, entra con una cuenta de profesor.":""));
+    bn.classList.add("show");setTimeout(()=>{const a=$("#bnStats");if(a)a.onclick=e=>{e.preventDefault();openStats();};});}
   else if(up===0){const n=new Date(),dec=new Date(n.getFullYear(),11,1);const days=Math.ceil((dec-n)/864e5);
     bn.innerHTML=`⏳ Faltan <b>${days} días</b> para abrir la primera puerta. ¡Ve repasando el tema de pH y tampones!`;bn.classList.add("show");}
   else if(done===24){bn.innerHTML=`🌟 ¡Calendario completado! <a href="#" id="showCert" style="color:var(--gold2);font-weight:800">Ver mi diploma</a>`;bn.classList.add("show");
@@ -535,7 +581,7 @@ function updateStats(){
 
 /* ================== MODAL PREGUNTA ================== */
 let cur=null;
-function closeModal(){$("#ov").classList.remove("show");if(cur&&cur.timer)clearInterval(cur.timer);cur=null;renderGrid();}
+function closeModal(){$("#ov").classList.remove("show");$("#modal").className="modal";if(cur&&cur.timer)clearInterval(cur.timer);cur=null;renderGrid();}
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeModal();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ov").classList.contains("show"))closeModal();});
 
@@ -670,11 +716,14 @@ $("#bName").onclick=()=>{dialog(`<div class="q">¿Cómo te llamas?</div><p style
   <div class="actions"><span></span><button class="btn gold" id="okName">Guardar</button></div>`);
   $("#fName").focus();$("#okName").onclick=()=>{S.name=$("#fName").value.trim();save();closeModal();toast("¡Hola, "+(S.name||"anónimo")+"! 👋");};};
 $("#bTeacher").onclick=()=>{
-  if(S.teacher){S.teacher=false;save();renderGrid();toast("Modo profesor desactivado");return;}
+  if(S.teacher){S.teacher=false;
+    if(window.FB&&FB.ready){FB.reload().then(d=>{if(d)window.fbSignedIn(d,true);});}
+    save();renderGrid();toast("Modo profesor desactivado");return;}
+  if(window.FB&&FB.ready&&FB.isTeacher()){S.teacher=true;save();renderGrid();toast("🎓 Modo profesor activado");openStats();return;}
   dialog(`<div class="q">Modo profesor</div><p style="margin:0;color:var(--muted);font-size:14px">Abre todas las puertas para revisarlas o proyectarlas en clase.</p>
    <input class="field" id="fCode" type="password" placeholder="Código"><div class="err" id="cErr"></div>
    <div class="actions"><span></span><button class="btn gold" id="okCode">Entrar</button></div>`);
-  $("#fCode").focus();const go=()=>{if($("#fCode").value.trim().toUpperCase()===TEACHER_CODE){S.teacher=true;save();closeModal();toast("🎓 Todas las puertas abiertas");}else{$("#cErr").textContent="Código incorrecto";sfx.ko();}};
+  $("#fCode").focus();const go=()=>{if($("#fCode").value.trim().toUpperCase()===TEACHER_CODE){S.teacher=true;save();closeModal();toast("🎓 Todas las puertas abiertas");if(window.FB&&FB.ready&&FB.isTeacher())openStats();}else{$("#cErr").textContent="Código incorrecto";sfx.ko();}};
   $("#okCode").onclick=go;$("#fCode").onkeydown=e=>{if(e.key==="Enter")go();};};
 $("#bSound").onclick=()=>{S.sound=!S.sound;save();$("#bSound").textContent=S.sound?"🔊 Efectos":"🔇 Efectos";};
 $("#bMusic").onclick=()=>{S.music=!S.music;save();musicLabel();S.music?musicStart():musicStop();};
@@ -691,6 +740,121 @@ function showCert(){const sc=totalScore(),ok=Object.values(S.answers).filter(a=>
    <div class="actions" style="justify-content:center"><button class="btn gold" id="cpy">📋 Copiar resultado para enviarlo</button></div></div>`);
   confetti(300);
   $("#cpy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast("Copiado ✔ Pégalo en PRADO o en un correo");}catch(e){toast("Selecciona el texto y cópialo a mano");}};}
+
+
+/* ================== PANEL DE ESTADÍSTICAS (solo profesorado) ================== */
+const ST={data:null,tab:"resumen",grupo:"",txt:"",sortK:"puntos",dir:-1,daySort:"dia"};
+$("#bStats").onclick=()=>openStats();
+async function openStats(){
+  if(!(window.FB&&FB.ready&&FB.isTeacher())){toast("Solo disponible para el profesorado");return;}
+  const m=$("#modal");m.className="modal wide";cur={done:true};
+  m.innerHTML=`<div class="st-head"><h3>📊 Estadísticas de la clase</h3>
+      <select id="stGrp"><option value="">Todos los grupos</option></select>
+      <button class="btn ghost sm" id="stReload" style="background:#f3ecdc;color:var(--ink);border:0">↻ Actualizar</button>
+      <button class="x" aria-label="Cerrar" onclick="closeModal()">×</button></div>
+    <div class="st-tabs">${[["resumen","Resumen"],["dias","Preguntas"],["alumnos","Listado"],["ranking","Clasificación"]].map(([k,l])=>`<button class="st-tab${ST.tab===k?" on":""}" data-t="${k}">${l}</button>`).join("")}</div>
+    <div class="st-body" id="stBody"><p class="st-muted">Cargando datos…</p></div>`;
+  $("#ov").classList.add("show");
+  m.querySelectorAll(".st-tab").forEach(b=>b.onclick=()=>{ST.tab=b.dataset.t;m.querySelectorAll(".st-tab").forEach(x=>x.classList.toggle("on",x===b));renderStats();});
+  $("#stGrp").onchange=e=>{ST.grupo=e.target.value;renderStats();};
+  $("#stReload").onclick=()=>loadStats();
+  await loadStats();
+}
+async function loadStats(){
+  const body=$("#stBody");if(!body)return;
+  body.innerHTML='<p class="st-muted">Cargando datos…</p>';
+  try{ST.data=await FB.teacherData();}
+  catch(e){console.error(e);body.innerHTML=`<p class="err">No se pudieron leer los datos. Comprueba que tu correo está en <code>firestore.rules</code> (función isTeacher) y que las reglas están publicadas.</p>`;return;}
+  const grupos=[...new Set(ST.data.alumnos.map(a=>a.grupo).filter(Boolean))].sort();
+  $("#stGrp").innerHTML='<option value="">Todos los grupos</option>'+grupos.map(g=>`<option ${g===ST.grupo?"selected":""}>${esc(g)}</option>`).join("");
+  renderStats();
+}
+function stRows(){return ST.data.alumnos.filter(a=>!ST.grupo||a.grupo===ST.grupo);}
+const fmtD=d=>d?d.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
+const pctCls=p=>p<50?"low":p<70?"mid":"";
+function hbar(p,label,neutral){return `<div class="st-hbar ${neutral?"":pctCls(p)}"><div class="tr"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span>${label??Math.round(p)+"%"}</span></div>`;}
+function dayStats(R){return Array.from({length:24},(_,i)=>{const d=i+1;let n=0,ok=0,pts=0;
+  R.forEach(a=>{const r=a.respuestas[d];if(r){n++;if(r.ok)ok++;pts+=r.puntos|0;}});
+  return{d,topic:Q[i].topic,type:Q[i].type,n,ok,pct:n?ok/n*100:0,media:n?Math.round(pts/n):0,part:R.length?n/R.length*100:0};});}
+function renderStats(){
+  const body=$("#stBody");if(!body||!ST.data)return;
+  const R=stRows(),n=R.length,avg=f=>n?R.reduce((a,x)=>a+f(x),0)/n:0;
+  if(!ST.data.alumnos.length){body.innerHTML='<p class="st-muted">Todavía no hay alumnos registrados.</p>';return;}
+  if(ST.tab==="resumen"){
+    const act24=R.filter(a=>a.act&&Date.now()-a.act<864e5).length;
+    const completos=R.filter(a=>a.puertas>=24).length;
+    const totalResp=R.reduce((a,x)=>a+x.puertas,0),totalOk=R.reduce((a,x)=>a+x.aciertos,0);
+    const v=ST.data.valoraciones;
+    // por grupo
+    const G={};ST.data.alumnos.forEach(a=>{const g=a.grupo||"Sin grupo";(G[g]=G[g]||[]).push(a);});
+    const gRows=Object.keys(G).sort().map(g=>{const L=G[g],m=f=>L.reduce((a,x)=>a+f(x),0)/L.length;
+      const resp=L.reduce((a,x)=>a+x.puertas,0),ok=L.reduce((a,x)=>a+x.aciertos,0);
+      return `<tr><td><b>${esc(g)}</b></td><td class="num">${L.length}</td><td class="num">${Math.round(m(x=>x.puntos))}</td><td class="num">${m(x=>x.puertas).toFixed(1)}</td><td style="min-width:140px">${hbar(resp?ok/resp*100:0)}</td></tr>`;}).join("");
+    // respuestas por fecha
+    const byDate={};R.forEach(a=>Object.values(a.respuestas).forEach(r=>{if(!r.t)return;const k=new Date(r.t).toISOString().slice(0,10);byDate[k]=(byDate[k]||0)+1;}));
+    const dates=Object.keys(byDate).sort().slice(-24),mx=Math.max(1,...dates.map(k=>byDate[k]));
+    const dist=[0,1,2,3,4,5].map(k=>v.dist[k]||0),dmx=Math.max(1,...dist);
+    body.innerHTML=`<div class="st-cards">
+      <div class="st-card"><b>${n}</b><small>Alumnos registrados</small></div>
+      <div class="st-card"><b>${act24}</b><small>Activos últimas 24 h</small></div>
+      <div class="st-card"><b>${Math.round(avg(a=>a.puntos))}</b><small>Media de puntos</small></div>
+      <div class="st-card"><b>${avg(a=>a.puertas).toFixed(1)}</b><small>Media de puertas</small></div>
+      <div class="st-card"><b>${totalResp?Math.round(totalOk/totalResp*100):0}%</b><small>Acierto global</small></div>
+      <div class="st-card"><b>${completos}</b><small>Han completado las 24</small></div>
+      <div class="st-card"><b>${ST.data.visitas}</b><small>Visitas (sesiones)</small></div>
+      <div class="st-card"><b>${v.count?v.avg.toFixed(1):"—"}</b><small>Valoración (${v.count} votos)</small></div>
+    </div>
+    <div class="st-grid2">
+      <div class="st-box"><h4>Por grupo</h4><div class="st-wrap"><table class="st-tbl"><thead><tr><th>Grupo</th><th class="num">Alumnos</th><th class="num">Media pts</th><th class="num">Media puertas</th><th>% acierto</th></tr></thead><tbody>${gRows}</tbody></table></div></div>
+      <div class="st-box"><h4>Valoración del calendario (0–5)</h4>
+        ${dist.map((c,k)=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><b style="width:18px">${k}</b>${hbar(c/dmx*100,c+" voto"+(c===1?"":"s"),true)}</div>`).join("")}</div>
+    </div>
+    <div class="st-box"><h4>Respuestas enviadas por fecha</h4>
+      ${dates.length?`<div class="st-vbars">${dates.map(k=>`<div class="c" title="${k}: ${byDate[k]} respuestas"><em>${byDate[k]}</em><i style="height:${byDate[k]/mx*100}%"></i><span>${k.slice(8,10)}/${k.slice(5,7)}</span></div>`).join("")}</div>`:'<p class="st-muted">Aún no hay respuestas.</p>'}</div>`;
+  }
+  else if(ST.tab==="dias"){
+    let D=dayStats(R);
+    if(ST.daySort==="dificil")D=D.filter(x=>x.n).sort((a,b)=>a.pct-b.pct).concat(D.filter(x=>!x.n));
+    const TL={mc:"Test",tf:"V/F",order:"Ordenar",match:"Emparejar",odd:"Intruso",fill:"Completar"};
+    body.innerHTML=`<div class="st-tools"><span class="st-muted">Ordenar por:</span>
+      <button class="st-tab${ST.daySort==="dia"?" on":""}" data-s="dia">Día</button><button class="st-tab${ST.daySort==="dificil"?" on":""}" data-s="dificil">Más difíciles primero</button></div>
+      <div class="st-wrap"><table class="st-tbl"><thead><tr><th>Día</th><th>Tema</th><th>Tipo</th><th class="num">Respondida</th><th style="min-width:180px">% acierto</th><th class="num">Media pts</th><th></th></tr></thead><tbody>
+      ${D.map(x=>`<tr><td><b>${x.d}</b></td><td>${esc(x.topic)}</td><td><span class="st-pill">${TL[x.type]||x.type}</span></td>
+        <td class="num">${x.n} <span class="st-muted">(${Math.round(x.part)}%)</span></td><td>${x.n?hbar(x.pct,`${x.ok}/${x.n}`):'<span class="st-muted">—</span>'}</td>
+        <td class="num">${x.n?x.media:"—"}</td><td>${x.n&&x.pct<50?'<span class="st-pill red">Repasar</span>':""}</td></tr>`).join("")}</tbody></table></div>
+      <p class="st-muted" style="margin-top:8px">«Respondida»: alumnos que han contestado ese día (y % sobre el total del grupo seleccionado). En rojo, preguntas con menos del 50 % de acierto.</p>`;
+    body.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ST.daySort=b.dataset.s;renderStats();});
+  }
+  else if(ST.tab==="alumnos"){
+    const t=ST.txt.toLowerCase();
+    const L=R.filter(a=>!t||a.nombre.toLowerCase().includes(t)||a.email.includes(t)).sort((a,b)=>{const x=a[ST.sortK],y=b[ST.sortK];return (x>y?1:x<y?-1:0)*ST.dir;});
+    const th=(k,l,c="")=>`<th data-k="${k}" class="${c}">${l}${ST.sortK===k?(ST.dir<0?" ▼":" ▲"):""}</th>`;
+    body.innerHTML=`<div class="st-tools"><input id="stTxt" placeholder="Buscar nombre o correo" value="${esc(ST.txt)}" style="min-width:220px">
+      <span class="st-muted">${L.length} alumnos</span><span style="margin-left:auto"></span>
+      <button class="btn green sm" id="stCsv">⬇️ Descargar CSV</button><button class="btn ghost sm" id="stCopy" style="background:#f3ecdc;color:var(--ink);border:0">📋 Copiar para Excel</button></div>
+      <div class="st-wrap"><table class="st-tbl"><thead><tr>${th("nombre","Nombre")}${th("email","Correo")}${th("grupo","Grupo")}${th("puntos","Puntos","num")}${th("aciertos","Aciertos","num")}${th("puertas","Puertas","num")}${th("mejorRacha","Racha máx.","num")}<th>Días (1→24)</th>${th("act","Última actividad")}</tr></thead><tbody>
+      ${L.map(a=>`<tr><td><b>${esc(a.nombre)}</b></td><td>${esc(a.email)}</td><td>${esc(a.grupo)}</td><td class="num"><b>${a.puntos}</b></td><td class="num">${a.aciertos}</td><td class="num">${a.puertas}/24</td><td class="num">${a.mejorRacha}</td>
+        <td><div class="st-dots">${Array.from({length:24},(_,i)=>{const r=a.respuestas[i+1];return`<i class="${r?(r.ok?"ok":"ko"):""}" title="Día ${i+1}${r?" · "+(r.ok?"acierto":"fallo")+" · "+r.puntos+" pts":" · sin responder"}"></i>`;}).join("")}</div></td>
+        <td>${fmtD(a.act)}</td></tr>`).join("")||'<tr><td colspan="9" class="st-muted">Ningún alumno coincide con la búsqueda.</td></tr>'}</tbody></table></div>`;
+    const inp=$("#stTxt");inp.oninput=()=>{ST.txt=inp.value;const pos=inp.selectionStart;renderStats();const n2=$("#stTxt");n2.focus();n2.setSelectionRange(pos,pos);};
+    body.querySelectorAll("th[data-k]").forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(ST.sortK===k)ST.dir*=-1;else{ST.sortK=k;ST.dir=["nombre","email","grupo"].includes(k)?1:-1;}renderStats();});
+    $("#stCsv").onclick=()=>{const blob=new Blob(["﻿"+stTable(L,";")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="adviento_bioquimica_"+(ST.grupo||"todos").replace(/\s+/g,"_")+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("CSV descargado");};
+    $("#stCopy").onclick=async()=>{try{await navigator.clipboard.writeText(stTable(L,"\t"));toast("Copiado ✔ Pégalo en Excel");}catch(e){toast("No se pudo copiar");}};
+  }
+  else if(ST.tab==="ranking"){
+    const L=[...R].sort((a,b)=>b.puntos-a.puntos||b.aciertos-a.aciertos||a.nombre.localeCompare(b.nombre));
+    let pos=0,prev=null;
+    body.innerHTML=`<p class="st-muted" style="margin-top:0">Clasificación completa${ST.grupo?" del "+esc(ST.grupo):""} con nombres reales (los alumnos solo ven el nombre y la inicial del apellido de los 10 primeros).</p>
+      <div class="st-wrap"><table class="st-tbl"><thead><tr><th>#</th><th>Alumno</th><th>Grupo</th><th class="num">Puntos</th><th class="num">Aciertos</th><th class="num">Puertas</th><th class="num">Racha máx.</th></tr></thead><tbody>
+      ${L.map((a,i)=>{if(a.puntos!==prev){pos=i+1;prev=a.puntos;}return `<tr><td><b>${["🥇","🥈","🥉"][pos-1]||pos}</b></td><td><b>${esc(a.nombre)}</b><br><span class="st-muted">${esc(a.email)}</span></td><td>${esc(a.grupo)}</td><td class="num"><b>${a.puntos}</b></td><td class="num">${a.aciertos}</td><td class="num">${a.puertas}/24</td><td class="num">${a.mejorRacha}</td></tr>`;}).join("")}</tbody></table></div>`;
+  }
+}
+function stTable(L,sep){
+  const q=v=>{v=String(v??"");return sep===";"?`"${v.replace(/"/g,'""')}"`:v.replace(/[\t\n]/g," ");};
+  const head=["Nombre","Correo","Grupo","Puntos","Aciertos","Puertas","Mejor racha","Última actividad",...Array.from({length:24},(_,i)=>"Día "+(i+1))];
+  return [head.map(q).join(sep)].concat(L.map(a=>[a.nombre,a.email,a.grupo,a.puntos,a.aciertos,a.puertas,a.mejorRacha,a.act?a.act.toLocaleString("es-ES"):"",
+    ...Array.from({length:24},(_,i)=>{const r=a.respuestas[i+1];return r?(r.ok?"✓ ":"✗ ")+r.puntos:"";})].map(q).join(sep))).join("\n");
+}
 
 /* ================== MÚSICA NAVIDEÑA (melodías tradicionales, dominio público) ================== */
 const SONGS=[
@@ -766,14 +930,17 @@ window.fbNeedLogin=function(){const aj=FB.ajustes,g=$("#gate"),b=$("#gateBox");
       await FB.loginGoogle(gr);
     }catch(e){$("#gErr").textContent=e.code==="auth/popup-closed-by-user"?"Has cerrado la ventana de acceso.":(e.message||"No se pudo entrar.");$("#gGo").disabled=false;}};};
 window.fbError=function(msg){const e=$("#gErr");if(e){e.textContent=msg;const b=$("#gGo");if(b)b.disabled=false;}else toast(msg);};
-window.fbSignedIn=function(data){
+window.fbSignedIn=function(data,quiet){
+  const keepTeacher=S.teacher;
   S.answers={};const r=data.respuestas||{};
   for(const k in r)S.answers[k]={correct:!!r[k].ok,points:r[k].puntos|0,t:r[k].t||0};
   S.streak=data.racha|0;S.best=data.mejorRacha|0;S.name=data.nombre||"";
+  S.teacher=keepTeacher&&FB.isTeacher();
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   $("#gate").classList.remove("show");$("#bLogout").style.display="";
+  $("#bStats").style.display=FB.isTeacher()?"":"none";
   $("#who").textContent="Conectado como "+(data.nombre||data.email||"alumno")+(data.grupo?" · "+data.grupo:"");
-  renderGrid();refreshRanking();refreshCommunity();toast("¡Hola, "+(data.nombre||"").split(" ")[0]+"! 👋");};
+  renderGrid();if(quiet)return;refreshRanking();refreshCommunity();toast("¡Hola, "+(data.nombre||"").split(" ")[0]+"! 👋");};
 async function refreshRanking(){if(!(window.FB&&FB.ready&&FB.ajustes.ranking))return;
   try{const list=await FB.ranking(),me=FB.uid();
     $("#rkList").innerHTML=list.length?list.map((x,i)=>`<li class="${x.id===me?"me":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."} ${esc(x.alias)}</span><b>${x.puntos}</b></li>`).join(""):"<li>Aún no hay puntuaciones</li>";
@@ -904,6 +1071,21 @@ if(!ok){
         });
         return {count,avg:count?sum/count:0,mine};
       }catch(err){handleFirestoreError(err,"list","valoraciones");}
+    },
+    isTeacher(){const em=(user&&user.email||"").toLowerCase();return !!em&&AJUSTES.profesores.map(x=>x.toLowerCase()).includes(em);},
+    async reload(){if(!user)return null;try{const sn=await getDoc(doc(db,"alumnos",user.uid));return sn.exists()?sn.data():null;}catch(e){console.error(e);return null;}},
+    async teacherData(){
+      const prof=AJUSTES.profesores.map(x=>x.toLowerCase());
+      let snap;try{snap=await getDocs(collection(db,"alumnos"));}catch(err){handleFirestoreError(err,"list","alumnos");}
+      const alumnos=snap.docs.map(d=>{const x=d.data();return{id:d.id,nombre:x.nombre||"",email:(x.email||"").toLowerCase(),grupo:x.grupo||"",
+        puntos:x.puntos|0,aciertos:x.aciertos|0,puertas:x.puertas|0,mejorRacha:x.mejorRacha|0,respuestas:x.respuestas||{},
+        act:x.actualizado&&x.actualizado.toDate?x.actualizado.toDate():null};}).filter(a=>!prof.includes(a.email));
+      let visitas=0;try{const st=await getDoc(doc(db,"estadisticas","general"));visitas=st.exists()?(st.data().visitas|0):0;}catch(e){console.error(e);}
+      const valoraciones={count:0,avg:0,dist:{}};
+      try{const vs=await getDocs(query(collection(db,"valoraciones"),where("puntuacion",">=",0),where("puntuacion","<=",5)));let sum=0;
+        vs.docs.forEach(d=>{const p=d.data().puntuacion;if(typeof p==="number"){sum+=p;valoraciones.count++;valoraciones.dist[p]=(valoraciones.dist[p]||0)+1;}});
+        valoraciones.avg=valoraciones.count?sum/valoraciones.count:0;}catch(e){console.error(e);}
+      return{alumnos,visitas,valoraciones};
     },
     async rate(score){
       const val=Math.max(0,Math.min(5,Math.round(Number(score))));
